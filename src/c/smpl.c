@@ -10,14 +10,14 @@ static char s_hours_buffer[4];   // "00" + null terminator + padding
 static char s_minutes_buffer[4]; // "00" + null terminator + padding
 
 // Helper function to create and configure a text layer
-static TextLayer* create_time_layer(GRect frame) {
+static TextLayer* create_time_layer(GRect frame, GFont font) {
   TextLayer *layer = text_layer_create(frame);
   if (!layer) return NULL;
   
   text_layer_set_background_color(layer, GColorClear);
   text_layer_set_text_color(layer, GColorBlack);
   text_layer_set_text(layer, "--");
-  text_layer_set_font(layer, fonts_get_system_font(FONT_KEY_BITHAM_42_BOLD));
+  text_layer_set_font(layer, font);
   text_layer_set_text_alignment(layer, GTextAlignmentCenter);
   
   return layer;
@@ -28,16 +28,21 @@ static void main_window_load(Window *window) {
   Layer *window_layer = window_get_root_layer(window);
   GRect bounds = layer_get_bounds(window_layer);
   
-  // Create hours display (top half)
-  GRect hours_frame = GRect(0, PBL_IF_ROUND_ELSE(30, 25), bounds.size.w, 60);
-  s_hours_layer = create_time_layer(hours_frame);
+  // Calculate center line and positioning
+  int center_y = bounds.size.h / 2;
+  
+  // Create hours display - bottom 2 units above center line
+  // LECO Light 48px font
+  GRect hours_frame = GRect(0, center_y - 2 - 48, bounds.size.w, 48);
+  s_hours_layer = create_time_layer(hours_frame, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_LIGHT_48)));
   if (s_hours_layer) {
     layer_add_child(window_layer, text_layer_get_layer(s_hours_layer));
   }
   
-  // Create minutes display (bottom half)
-  GRect minutes_frame = GRect(0, PBL_IF_ROUND_ELSE(85, 80), bounds.size.w, 60);
-  s_minutes_layer = create_time_layer(minutes_frame);
+  // Create minutes display - top 2 units below center line
+  // LECO Regular 48px font
+  GRect minutes_frame = GRect(0, center_y + 2, bounds.size.w, 48);
+  s_minutes_layer = create_time_layer(minutes_frame, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_REGULAR_48)));
   if (s_minutes_layer) {
     layer_add_child(window_layer, text_layer_get_layer(s_minutes_layer));
   }
