@@ -12,3 +12,4 @@ void ui_reload_fonts(void);
 void ui_update_date(struct tm *tick_time);
 void ui_update_time_display(struct tm *tick_time);
 void ui_update_battery(void);
+void ui_update_widgets(void);

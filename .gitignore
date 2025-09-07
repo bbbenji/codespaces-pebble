@@ -2,3 +2,4 @@
 build
 .cursor
 node_modules
+src/pkjs/DONT_README.md

@@ -29,7 +29,10 @@
     ],
     "messageKeys": [
       "HoursFont",
-      "MinutesFont"
+      "MinutesFont",
+      "LeftWidget",
+      "RightWidget",
+      "Temperature"
     ],
     "resources": {
       "media": [

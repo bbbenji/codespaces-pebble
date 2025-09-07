@@ -2,8 +2,10 @@
 #include "config.h"
 
 static TextLayer *s_date_layer, *s_hours_layer, *s_minutes_layer, *s_battery_layer;
+static TextLayer *s_left_widget_layer, *s_right_widget_layer;
 static Layer *s_battery_icon_layer;
 static char s_date_buffer[8], s_hours_buffer[4], s_minutes_buffer[4], s_battery_buffer[8];
+static char s_left_widget_buffer[16], s_right_widget_buffer[16];
 static GFont s_font_16, s_font_48_light, s_font_48_regular, s_font_48_bold;
 
 // Battery icon drawing procedure
@@ -102,6 +104,49 @@ void ui_update_battery(void) {
   layer_mark_dirty(s_battery_icon_layer);
 }
 
+// Format widget content based on type
+static void format_widget_content(WidgetType widget_type, char* buffer, size_t buffer_size) {
+  Config *config = config_get();
+  time_t temp = time(NULL);
+  struct tm *tick_time = localtime(&temp);
+  BatteryChargeState battery_state = battery_state_service_peek();
+  
+  switch (widget_type) {
+    case WIDGET_TEMPERATURE:
+      snprintf(buffer, buffer_size, "%d°", config->temperature);
+      break;
+    case WIDGET_DATE:
+      if (tick_time) {
+        strftime(buffer, buffer_size, "%m/%d", tick_time);
+      } else {
+        snprintf(buffer, buffer_size, "--/--");
+      }
+      break;
+    case WIDGET_BATTERY:
+      snprintf(buffer, buffer_size, "%d%%", battery_state.charge_percent);
+      break;
+    case WIDGET_NONE:
+    default:
+      buffer[0] = '\0';
+      break;
+  }
+}
+
+// Update widget displays
+void ui_update_widgets(void) {
+  Config *config = config_get();
+  
+  if (s_left_widget_layer) {
+    format_widget_content(config->left_widget, s_left_widget_buffer, sizeof(s_left_widget_buffer));
+    text_layer_set_text(s_left_widget_layer, s_left_widget_buffer);
+  }
+  
+  if (s_right_widget_layer) {
+    format_widget_content(config->right_widget, s_right_widget_buffer, sizeof(s_right_widget_buffer));
+    text_layer_set_text(s_right_widget_layer, s_right_widget_buffer);
+  }
+}
+
 // Update all UI elements
 void ui_update_time(void) {
   time_t temp = time(NULL);
@@ -115,6 +160,7 @@ void ui_update_time(void) {
   ui_update_date(tick_time);
   ui_update_time_display(tick_time);
   ui_update_battery();
+  ui_update_widgets();
 }
 
 // Initialize UI components
@@ -161,6 +207,19 @@ void ui_init(Window *window) {
     GTextAlignmentLeft
   );
   
+  // Create widget layers positioned on left and right sides of the clock
+  s_left_widget_layer = create_text_layer(
+    GRect(8, center_y - 8, 50, 24),
+    s_font_16,
+    GTextAlignmentLeft
+  );
+  
+  s_right_widget_layer = create_text_layer(
+    GRect(bounds.size.w - 58, center_y - 8, 50, 24),
+    s_font_16,
+    GTextAlignmentRight
+  );
+  
   // Create battery icon layer
   s_battery_icon_layer = layer_create(GRect(half_width - 25, center_y + 43, 12, 24));
   if (s_battery_icon_layer) {
@@ -176,6 +235,12 @@ void ui_init(Window *window) {
   }
   if (s_minutes_layer) {
     layer_add_child(window_layer, text_layer_get_layer(s_minutes_layer));
+  }
+  if (s_left_widget_layer) {
+    layer_add_child(window_layer, text_layer_get_layer(s_left_widget_layer));
+  }
+  if (s_right_widget_layer) {
+    layer_add_child(window_layer, text_layer_get_layer(s_right_widget_layer));
   }
   if (s_battery_layer) {
     layer_add_child(window_layer, text_layer_get_layer(s_battery_layer));
@@ -203,6 +268,14 @@ void ui_deinit(void) {
   if (s_battery_layer) {
     text_layer_destroy(s_battery_layer);
     s_battery_layer = NULL;
+  }
+  if (s_left_widget_layer) {
+    text_layer_destroy(s_left_widget_layer);
+    s_left_widget_layer = NULL;
+  }
+  if (s_right_widget_layer) {
+    text_layer_destroy(s_right_widget_layer);
+    s_right_widget_layer = NULL;
   }
   
   // Destroy custom layer

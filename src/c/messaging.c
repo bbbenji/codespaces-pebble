@@ -3,9 +3,12 @@
 #include "ui.h"
 
 static void inbox_received_callback(DictionaryIterator *iterator, void *context) {
-  // Look for font configuration changes
+  // Look for configuration changes
   Tuple *hours_font_tuple = dict_find(iterator, MESSAGE_KEY_HoursFont);
   Tuple *minutes_font_tuple = dict_find(iterator, MESSAGE_KEY_MinutesFont);
+  Tuple *left_widget_tuple = dict_find(iterator, MESSAGE_KEY_LeftWidget);
+  Tuple *right_widget_tuple = dict_find(iterator, MESSAGE_KEY_RightWidget);
+  Tuple *temperature_tuple = dict_find(iterator, MESSAGE_KEY_Temperature);
   
   bool config_changed = false;
   
@@ -18,6 +21,24 @@ static void inbox_received_callback(DictionaryIterator *iterator, void *context)
   if (minutes_font_tuple) {
     FontWeight font = (FontWeight)minutes_font_tuple->value->int32;
     config_set_minutes_font(font);
+    config_changed = true;
+  }
+  
+  if (left_widget_tuple) {
+    WidgetType widget = (WidgetType)left_widget_tuple->value->int32;
+    config_set_left_widget(widget);
+    config_changed = true;
+  }
+  
+  if (right_widget_tuple) {
+    WidgetType widget = (WidgetType)right_widget_tuple->value->int32;
+    config_set_right_widget(widget);
+    config_changed = true;
+  }
+  
+  if (temperature_tuple) {
+    int temperature = temperature_tuple->value->int32;
+    config_set_temperature(temperature);
     config_changed = true;
   }
   

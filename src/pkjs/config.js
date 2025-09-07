@@ -59,6 +59,65 @@ module.exports = [
     ]
   },
   {
+    type: "section",
+    items: [
+      {
+        type: "heading",
+        defaultValue: "Widget Settings"
+      },
+      {
+        type: "select",
+        messageKey: "LeftWidget",
+        defaultValue: 0,
+        label: "Left Widget",
+        description: "Choose what to display on the left side of the clock",
+        options: [
+          { 
+            label: "None", 
+            value: 0 
+          },
+          { 
+            label: "Temperature", 
+            value: 1 
+          },
+          { 
+            label: "Date", 
+            value: 2 
+          },
+          { 
+            label: "Battery", 
+            value: 3 
+          }
+        ]
+      },
+      {
+        type: "select",
+        messageKey: "RightWidget",
+        defaultValue: 0,
+        label: "Right Widget",
+        description: "Choose what to display on the right side of the clock",
+        options: [
+          { 
+            label: "None", 
+            value: 0 
+          },
+          { 
+            label: "Temperature", 
+            value: 1 
+          },
+          { 
+            label: "Date", 
+            value: 2 
+          },
+          { 
+            label: "Battery", 
+            value: 3 
+          }
+        ]
+      }
+    ]
+  },
+  {
     type: "submit",
     defaultValue: "Save Settings"
   }
