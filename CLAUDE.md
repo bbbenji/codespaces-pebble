@@ -2,51 +2,114 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+---
+alwaysApply: true
+---
+
 ## Project Overview
 
-This is a Pebble smartwatch application - specifically a watchface called "SMPL" that displays time in a simple format with hours and minutes on separate lines. The project uses the Pebble SDK v3 and targets all Pebble platforms (aplite, basalt, chalk, diorite, emery).
+This is a Pebble smartwatch watchface written in C using the Pebble SDK. The watchface displays time in a minimalist format with date and battery information.
 
-## Build System
+## Supported Platforms
 
-The project uses the Pebble SDK's waf-based build system:
+The app targets all Pebble watch models:
+- aplite (Pebble classic)
+- basalt (Pebble Time) 
+- chalk (Pebble Time Round)
+- diorite (Pebble 2)
+- emery (Pebble Time 2)
 
-- **Build command**: `pebble build`
-- **Clean build**: `pebble clean && pebble build`
-- **Install to emulator**: `pebble install --emulator <platform>` (e.g. `basalt`, `chalk`)
-- **Install to phone**: `pebble install --phone`
-- **View logs**: `pebble logs`
+## Commands
 
-The build configuration is defined in `wscript` using Python-based waf build rules.
+```bash
+# Build the watchface for all platforms
+pebble build
+
+# Clean build artifacts
+pebble clean
+
+# Install on specific emulator
+pebble install --emulator basalt
+
+# Take screenshot of running emulator
+pebble screenshot --no-open screenshot.png
+```
 
 ## Project Structure
 
 ```
-src/c/           - C source files for the watchface logic
-build/           - Build artifacts (auto-generated)
-package.json     - Pebble app metadata and dependencies
+src/c/smpl.c     - Main watchface implementation
+resources/fonts/ - Custom LECO font family (Light, Regular, Bold) in TTF format
+package.json     - App configuration and resource definitions
 wscript          - Build configuration
 ```
 
-## Key Files
+## Font Resources
 
-- `src/c/smpl.c` - Main watchface application code
-- `package.json` - Contains app metadata, target platforms, and Pebble-specific configuration
-- `build/appinfo.json` - Generated app info used by Pebble OS
+The watchface uses custom LECO fonts defined in package.json:
+- LECO_LIGHT_48: Light weight for hours display
+- LECO_REGULAR_48: Regular weight for minutes display  
+- LECO_BOLD_48: Bold weight (currently unused)
+- LECO_REGULAR_16: Small size for date and battery text
+
+## Configuration
+
+This is configured as a watchface (`"watchface": true` in package.json). To convert to an app, change to `"watchface": false`.
 
 ## Architecture
 
-The watchface follows standard Pebble app structure:
-- Main window with two TextLayers (hours and minutes)
-- Tick timer service for minute-based updates
-- Proper resource management with init/deinit lifecycle
-- Platform-aware UI positioning using `PBL_IF_ROUND_ELSE` macro
-- 12/24 hour format detection with `clock_is_24h_style()`
+The watchface follows standard Pebble watchface architecture:
 
-## Development Workflow
+1. **Main Entry Point**: `src/c/smpl.c` - Contains `main()`, `init()`, and `deinit()` functions
+2. **Window Management**: Single main window with multiple text layers and one custom layer
+3. **Time Updates**: Subscribes to `MINUTE_UNIT` tick events to refresh display
+4. **Layer Hierarchy**: 
+   - Date layer (top)
+   - Hours layer (center, light font)
+   - Minutes layer (center, regular font) 
+   - Battery icon layer (custom drawing)
+   - Battery text layer (bottom right)
 
-1. Make changes to `src/c/smpl.c`
-2. Build with `pebble build`
-3. Test in emulator: `pebble install --emulator basalt`
-4. Check logs: `pebble logs`
+## Key Implementation Details
 
-The app supports all Pebble platforms from the original Pebble (aplite) to Pebble Time Round (chalk) and newer models.
+- Uses `update_time()` function to refresh all display elements
+- Custom `battery_icon_update_proc()` draws battery icon with fill level
+- `create_text_layer()` helper function standardizes text layer creation
+- Date formatting includes day abbreviation capitalization
+- Supports both 12h/24h time formats via `clock_is_24h_style()`
+
+## SDK Documentation
+
+The full Pebble SDK documentation is available at https://developer.repebble.com.
+
+Main Categories:
+- Tutorials - Step-by-step learning (C watchface tutorial in 5 parts, advanced topics)
+- Developer Guides - Comprehensive reference organized by topic
+
+Key Sections:
+- App Resources - Images, fonts, vector graphics, 256 resource limit
+- User Interfaces - Layer hierarchy, TextLayer, MenuLayer, round vs rectangular displays
+- Events & Services - Buttons, accelerometer, compass, health data, background workers
+- Communication - Bluetooth AppMessage, PebbleKit JS/Android/iOS integration
+- Graphics & Animations - Drawing APIs, property animations, vector graphics
+- Debugging - App logs, GDB, common errors and solutions
+- Best Practices - Multi-platform support, battery conservation, modular architecture
+- Design & Interaction - Glance-first design, one-click actions, platform guidelines
+- App Store Publishing - Submission requirements, assets, analytics
+
+Key Entry Points:
+- https://developer.repebble.com/tutorials/watchface-tutorial/part1 - C development start
+- https://developer.repebble.com/guides/events-and-services/buttons - Button handling
+- https://developer.repebble.com/guides/user-interfaces/layers - UI foundations
+
+## Development Best Practices
+
+- Whenever making changes, run `pebble screenshot` and view the screenshot to make sure it's what the user requested. If not, make more changes until it does what it's supposed to.
+
+## AI Interaction Guidelines
+
+- When given an image of a watchface to replicate, describe the target watchface in precise detail. Note every visual element present, as well as size, alignment, font weight, spacing, and location.
+
+## AI Code Review Guidelines
+
+- Once you think you've fulfilled the user's request, ask yourself if you see any issues with the current screenshot, and if there are any differences between the screenshot and the reference image or the user's description. If so, fix them.
