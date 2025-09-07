@@ -1,10 +1,12 @@
 {
   "name": "Ubuntu",
   "image": "mcr.microsoft.com/devcontainers/base:noble",
+  "runArgs": ["--device=/dev/net/tun"],
   "features": {
     "ghcr.io/devcontainers/features/node:1": {},
     "ghcr.io/devcontainers/features/python:1": {},
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/tailscale/codespace/tailscale": {}
   },
   "forwardPorts": [6080],
   "onCreateCommand": {
