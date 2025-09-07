@@ -38,7 +38,7 @@
           "name": "LECO_REGULAR_48", 
           "file": "fonts/LECO_1976-Regular.ttf",
           "size": 48,
-          "characterRegex": "[0-9:]",
+          "characterRegex": "[0-9]",
           "targetPlatforms": null
         },
         {
@@ -46,7 +46,15 @@
           "name": "LECO_BOLD_48", 
           "file": "fonts/LECO_1976-Bold.ttf",
           "size": 48,
-          "characterRegex": "[0-9:]",
+          "characterRegex": "[0-9]",
+          "targetPlatforms": null
+        },
+        {
+          "type": "font",
+          "name": "LECO_REGULAR_16", 
+          "file": "fonts/LECO_1976-Regular.ttf",
+          "size": 16,
+          "characterRegex": "[A-Z0-9 ]",
           "targetPlatforms": null
         }
       ]
