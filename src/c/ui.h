@@ -6,6 +6,7 @@
 void ui_init(Window *window);
 void ui_deinit(void);
 void ui_update_time(void);
+void ui_reload_fonts(void);
 
 // Individual component updates
 void ui_update_date(struct tm *tick_time);

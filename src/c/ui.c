@@ -1,9 +1,10 @@
 #include "ui.h"
+#include "config.h"
 
 static TextLayer *s_date_layer, *s_hours_layer, *s_minutes_layer, *s_battery_layer;
 static Layer *s_battery_icon_layer;
 static char s_date_buffer[8], s_hours_buffer[4], s_minutes_buffer[4], s_battery_buffer[8];
-static GFont s_font_16, s_font_48_light, s_font_48_regular;
+static GFont s_font_16, s_font_48_light, s_font_48_regular, s_font_48_bold;
 
 // Battery icon drawing procedure
 static void battery_icon_update_proc(Layer *layer, GContext *ctx) {
@@ -39,13 +40,27 @@ static TextLayer* create_text_layer(GRect frame, GFont font, GTextAlignment alig
   return layer;
 }
 
+// Get font based on configuration
+static GFont get_font_for_weight(FontWeight weight) {
+  switch (weight) {
+    case FONT_LIGHT:
+      return s_font_48_light;
+    case FONT_BOLD:
+      return s_font_48_bold;
+    case FONT_REGULAR:
+    default:
+      return s_font_48_regular;
+  }
+}
+
 // Load custom fonts with error handling
 static bool load_fonts(void) {
   s_font_16 = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_REGULAR_16));
   s_font_48_light = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_LIGHT_48));
   s_font_48_regular = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_REGULAR_48));
+  s_font_48_bold = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_BOLD_48));
   
-  return (s_font_16 && s_font_48_light && s_font_48_regular);
+  return (s_font_16 && s_font_48_light && s_font_48_regular && s_font_48_bold);
 }
 
 // Update date display with proper formatting
@@ -127,15 +142,16 @@ void ui_init(Window *window) {
     GTextAlignmentCenter
   );
   
+  Config *config = config_get();
   s_hours_layer = create_text_layer(
     GRect(0, center_y - 53, bounds.size.w, 48), 
-    s_font_48_light, 
+    get_font_for_weight(config->hours_font), 
     GTextAlignmentCenter
   );
   
   s_minutes_layer = create_text_layer(
     GRect(0, center_y - 8, bounds.size.w, 48), 
-    s_font_48_regular, 
+    get_font_for_weight(config->minutes_font), 
     GTextAlignmentCenter
   );
   
@@ -194,4 +210,13 @@ void ui_deinit(void) {
     layer_destroy(s_battery_icon_layer);
     s_battery_icon_layer = NULL;
   }
+}
+
+// Reload fonts when configuration changes
+void ui_reload_fonts(void) {
+  if (!s_hours_layer || !s_minutes_layer) return;
+  
+  Config *config = config_get();
+  text_layer_set_font(s_hours_layer, get_font_for_weight(config->hours_font));
+  text_layer_set_font(s_minutes_layer, get_font_for_weight(config->minutes_font));
 }

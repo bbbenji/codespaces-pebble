@@ -1,6 +1,8 @@
 #include <pebble.h>
 #include "ui.h"
 #include "time_handler.h"
+#include "config.h"
+#include "messaging.h"
 
 static Window *s_main_window;
 
@@ -28,6 +30,10 @@ static void init() {
     .unload = main_window_unload
   });
   
+  // Initialize configuration and messaging
+  config_init();
+  messaging_init();
+  
   // Initialize time service
   time_handler_init();
   
@@ -38,6 +44,8 @@ static void init() {
 
 // Application cleanup
 static void deinit() {
+  messaging_deinit();
+  config_deinit();
   time_handler_deinit();
   
   if (s_main_window) {
