@@ -7,7 +7,7 @@
   "dependencies": {},
   "pebble": {
     "displayName": "SMPL",
-    "uuid": "00000000-0000-0000-0000-000000000001",
+    "uuid": "947df252-4b50-4fc9-857a-abad12af0020",
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [
