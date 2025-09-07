@@ -6,12 +6,49 @@ static TextLayer *s_date_layer;
 static TextLayer *s_hours_layer;
 static TextLayer *s_minutes_layer;
 static TextLayer *s_battery_layer;
+static Layer *s_battery_icon_layer;
 
 // Time display buffers
 static char s_date_buffer[8];    // "SUN 07" + null terminator + padding
 static char s_hours_buffer[4];   // "00" + null terminator + padding
 static char s_minutes_buffer[4]; // "00" + null terminator + padding
 static char s_battery_buffer[8]; // "100%" + null terminator + padding
+
+// Battery icon drawing function
+static void battery_icon_update_proc(Layer *layer, GContext *ctx) {
+  // Get battery state
+  BatteryChargeState battery_state = battery_state_service_peek();
+  int battery_level = battery_state.charge_percent;
+  
+  // Battery dimensions
+  const int outline_x = 2, outline_y = 2;
+  const int outline_w = 8, outline_h = 16;
+  const int tip_x = 4, tip_y = 0;
+  const int tip_w = 4, tip_h = 2;
+  const int inner_margin = 1;
+  const int inner_h = outline_h - (2 * inner_margin);
+  
+  // Draw battery outline
+  GRect battery_outline = GRect(outline_x, outline_y, outline_w, outline_h);
+  graphics_context_set_stroke_color(ctx, GColorBlack);
+  graphics_context_set_stroke_width(ctx, 1);
+  graphics_draw_rect(ctx, battery_outline);
+  
+  // Draw battery tip (positive terminal)
+  GRect battery_tip = GRect(tip_x, tip_y, tip_w, tip_h);
+  graphics_context_set_fill_color(ctx, GColorBlack);
+  graphics_fill_rect(ctx, battery_tip, 0, GCornerNone);
+  
+  // Draw battery fill level based on percentage
+  if (battery_level > 0) {
+    int fill_height = (battery_level * inner_h) / 100;
+    int fill_y = outline_y + outline_h - inner_margin - fill_height;
+    GRect battery_fill = GRect(outline_x + inner_margin, fill_y, 
+                              outline_w - (2 * inner_margin), fill_height);
+    graphics_context_set_fill_color(ctx, GColorBlack);
+    graphics_fill_rect(ctx, battery_fill, 0, GCornerNone);
+  }
+}
 
 // Helper function to create and configure a text layer
 static TextLayer* create_time_layer(GRect frame, GFont font) {
@@ -59,11 +96,23 @@ static void main_window_load(Window *window) {
     layer_add_child(window_layer, text_layer_get_layer(s_minutes_layer));
   }
   
-  // Create battery display - closer to minutes to match date-hours spacing
+  // Create battery display - centered as a group (icon + text)
+  int battery_y = center_y + 1 + 48 + 4;
+  
+  // Battery icon - positioned closer to text for better grouping
+  GRect battery_icon_frame = GRect(bounds.size.w / 2 - 25, battery_y, 12, 20);
+  s_battery_icon_layer = layer_create(battery_icon_frame);
+  layer_set_update_proc(s_battery_icon_layer, battery_icon_update_proc);
+  if (s_battery_icon_layer) {
+    layer_add_child(window_layer, s_battery_icon_layer);
+  }
+  
+  // Battery percentage text - positioned right next to icon
   // LECO Regular 16px font (same as date)
-  GRect battery_frame = GRect(0, center_y + 1 + 48 + 4, bounds.size.w, 24);
+  GRect battery_frame = GRect(bounds.size.w / 2 - 10, battery_y, 40, 24);
   s_battery_layer = create_time_layer(battery_frame, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_REGULAR_16)));
   if (s_battery_layer) {
+    text_layer_set_text_alignment(s_battery_layer, GTextAlignmentLeft);
     layer_add_child(window_layer, text_layer_get_layer(s_battery_layer));
   }
 }
@@ -71,7 +120,7 @@ static void main_window_load(Window *window) {
 // Update time display with current time
 static void update_time() {
   // Safety check - ensure layers exist
-  if (!s_date_layer || !s_hours_layer || !s_minutes_layer || !s_battery_layer) return;
+  if (!s_date_layer || !s_hours_layer || !s_minutes_layer || !s_battery_layer || !s_battery_icon_layer) return;
   
   // Get current time
   time_t temp = time(NULL);
@@ -102,6 +151,9 @@ static void update_time() {
     text_layer_set_text(s_hours_layer, s_hours_buffer);
     text_layer_set_text(s_minutes_layer, s_minutes_buffer);
     text_layer_set_text(s_battery_layer, s_battery_buffer);
+    
+    // Refresh battery icon
+    layer_mark_dirty(s_battery_icon_layer);
   }
 }
 
@@ -128,6 +180,10 @@ static void main_window_unload(Window *window) {
   if (s_battery_layer) {
     text_layer_destroy(s_battery_layer);
     s_battery_layer = NULL;
+  }
+  if (s_battery_icon_layer) {
+    layer_destroy(s_battery_icon_layer);
+    s_battery_icon_layer = NULL;
   }
 }
 
