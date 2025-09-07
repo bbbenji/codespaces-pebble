@@ -21,10 +21,10 @@ static void battery_icon_update_proc(Layer *layer, GContext *ctx) {
   int battery_level = battery_state.charge_percent;
   
   // Battery dimensions
-  const int outline_x = 2, outline_y = 2;
-  const int outline_w = 8, outline_h = 16;
-  const int tip_x = 4, tip_y = 0;
-  const int tip_w = 4, tip_h = 2;
+  const int outline_x = 3, outline_y = 4;
+  const int outline_w = 6, outline_h = 11;
+  const int tip_x = 5, tip_y = 2;
+  const int tip_w = 2, tip_h = 2;
   const int inner_margin = 1;
   const int inner_h = outline_h - (2 * inner_margin);
   
@@ -82,7 +82,7 @@ static void main_window_load(Window *window) {
   
   // Create hours display - above center line
   // LECO Light 48px font
-  GRect hours_frame = GRect(0, center_y - 48, bounds.size.w, 48);
+  GRect hours_frame = GRect(0, center_y - 48 - 5, bounds.size.w, 48);
   s_hours_layer = create_time_layer(hours_frame, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_LIGHT_48)));
   if (s_hours_layer) {
     layer_add_child(window_layer, text_layer_get_layer(s_hours_layer));
@@ -90,17 +90,17 @@ static void main_window_load(Window *window) {
   
   // Create minutes display - below center line
   // LECO Regular 48px font
-  GRect minutes_frame = GRect(0, center_y + 1, bounds.size.w, 48);
+  GRect minutes_frame = GRect(0, center_y - 8, bounds.size.w, 48);
   s_minutes_layer = create_time_layer(minutes_frame, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_REGULAR_48)));
   if (s_minutes_layer) {
     layer_add_child(window_layer, text_layer_get_layer(s_minutes_layer));
   }
   
   // Create battery display - centered as a group (icon + text)
-  int battery_y = center_y + 1 + 48 + 4;
+  int battery_y = center_y + 1 + 48 + 4 - 10;
   
   // Battery icon - positioned closer to text for better grouping
-  GRect battery_icon_frame = GRect(bounds.size.w / 2 - 25, battery_y, 12, 20);
+  GRect battery_icon_frame = GRect(bounds.size.w / 2 - 25, battery_y, 12, 24);
   s_battery_icon_layer = layer_create(battery_icon_frame);
   layer_set_update_proc(s_battery_icon_layer, battery_icon_update_proc);
   if (s_battery_icon_layer) {
@@ -109,7 +109,7 @@ static void main_window_load(Window *window) {
   
   // Battery percentage text - positioned right next to icon
   // LECO Regular 16px font (same as date)
-  GRect battery_frame = GRect(bounds.size.w / 2 - 10, battery_y, 40, 24);
+  GRect battery_frame = GRect(bounds.size.w / 2 - 10, battery_y - 1, 40, 24);
   s_battery_layer = create_time_layer(battery_frame, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_REGULAR_16)));
   if (s_battery_layer) {
     text_layer_set_text_alignment(s_battery_layer, GTextAlignmentLeft);
