@@ -54,7 +54,7 @@
           "name": "LECO_REGULAR_16", 
           "file": "fonts/LECO_1976-Regular.ttf",
           "size": 16,
-          "characterRegex": "[A-Z0-9 ]",
+          "characterRegex": "[A-Z0-9% ]",
           "targetPlatforms": null
         }
       ]

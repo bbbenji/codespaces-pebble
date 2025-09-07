@@ -5,11 +5,13 @@ static Window *s_main_window;
 static TextLayer *s_date_layer;
 static TextLayer *s_hours_layer;
 static TextLayer *s_minutes_layer;
+static TextLayer *s_battery_layer;
 
 // Time display buffers
 static char s_date_buffer[8];    // "SUN 07" + null terminator + padding
 static char s_hours_buffer[4];   // "00" + null terminator + padding
 static char s_minutes_buffer[4]; // "00" + null terminator + padding
+static char s_battery_buffer[8]; // "100%" + null terminator + padding
 
 // Helper function to create and configure a text layer
 static TextLayer* create_time_layer(GRect frame, GFont font) {
@@ -56,12 +58,20 @@ static void main_window_load(Window *window) {
   if (s_minutes_layer) {
     layer_add_child(window_layer, text_layer_get_layer(s_minutes_layer));
   }
+  
+  // Create battery display - closer to minutes to match date-hours spacing
+  // LECO Regular 16px font (same as date)
+  GRect battery_frame = GRect(0, center_y + 1 + 48 + 4, bounds.size.w, 24);
+  s_battery_layer = create_time_layer(battery_frame, fonts_load_custom_font(resource_get_handle(RESOURCE_ID_LECO_REGULAR_16)));
+  if (s_battery_layer) {
+    layer_add_child(window_layer, text_layer_get_layer(s_battery_layer));
+  }
 }
 
 // Update time display with current time
 static void update_time() {
   // Safety check - ensure layers exist
-  if (!s_date_layer || !s_hours_layer || !s_minutes_layer) return;
+  if (!s_date_layer || !s_hours_layer || !s_minutes_layer || !s_battery_layer) return;
   
   // Get current time
   time_t temp = time(NULL);
@@ -83,10 +93,15 @@ static void update_time() {
     strftime(s_hours_buffer, sizeof(s_hours_buffer), hour_format, tick_time);
     strftime(s_minutes_buffer, sizeof(s_minutes_buffer), "%M", tick_time);
     
+    // Get battery percentage
+    BatteryChargeState battery_state = battery_state_service_peek();
+    snprintf(s_battery_buffer, sizeof(s_battery_buffer), "%d%%", battery_state.charge_percent);
+    
     // Update display
     text_layer_set_text(s_date_layer, s_date_buffer);
     text_layer_set_text(s_hours_layer, s_hours_buffer);
     text_layer_set_text(s_minutes_layer, s_minutes_buffer);
+    text_layer_set_text(s_battery_layer, s_battery_buffer);
   }
 }
 
@@ -109,6 +124,10 @@ static void main_window_unload(Window *window) {
   if (s_minutes_layer) {
     text_layer_destroy(s_minutes_layer);
     s_minutes_layer = NULL;
+  }
+  if (s_battery_layer) {
+    text_layer_destroy(s_battery_layer);
+    s_battery_layer = NULL;
   }
 }
 
