@@ -183,7 +183,7 @@ void ui_init(Window *window) {
   
   // Create text layers
   s_date_layer = create_text_layer(
-    GRect(0, center_y - 64, bounds.size.w, 24), 
+    GRect(0, 5, bounds.size.w, 24), 
     s_font_16, 
     GTextAlignmentCenter
   );
@@ -202,7 +202,7 @@ void ui_init(Window *window) {
   );
   
   s_battery_layer = create_text_layer(
-    GRect(half_width - 10, center_y + 42, 40, 24), 
+    GRect(half_width - 10, bounds.size.h - 29, 40, 24), 
     s_font_16, 
     GTextAlignmentLeft
   );
@@ -221,7 +221,7 @@ void ui_init(Window *window) {
   );
   
   // Create battery icon layer
-  s_battery_icon_layer = layer_create(GRect(half_width - 25, center_y + 43, 12, 24));
+  s_battery_icon_layer = layer_create(GRect(half_width - 25, bounds.size.h - 28, 12, 24));
   if (s_battery_icon_layer) {
     layer_set_update_proc(s_battery_icon_layer, battery_icon_update_proc);
   }

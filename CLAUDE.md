@@ -38,10 +38,16 @@ pebble screenshot --no-open screenshot.png
 ## Project Structure
 
 ```
-src/c/smpl.c     - Main watchface implementation
-resources/fonts/ - Custom LECO font family (Light, Regular, Bold) in TTF format
-package.json     - App configuration and resource definitions
-wscript          - Build configuration
+src/c/smpl.c       - Main application entry point (init/deinit)
+src/c/ui.c/h       - UI layer management and rendering
+src/c/time_handler.c/h - Time service and update logic
+src/c/config.c/h   - Configuration management
+src/c/messaging.c/h - PebbleKit JS messaging
+src/pkjs/index.js  - PebbleKit JS entry point
+src/pkjs/config.js - Clay configuration UI
+resources/fonts/   - Custom LECO font family (Light, Regular, Bold) in TTF format
+package.json       - App configuration and resource definitions
+wscript           - Build configuration
 ```
 
 ## Font Resources
@@ -54,29 +60,39 @@ The watchface uses custom LECO fonts defined in package.json:
 
 ## Configuration
 
-This is configured as a watchface (`"watchface": true` in package.json). To convert to an app, change to `"watchface": false`.
+This is configured as a configurable watchface (`"watchface": true` and `"capabilities": ["configurable"]` in package.json). The app uses:
+- PebbleKit JS for communication between watch and phone
+- Clay framework for settings UI 
+- Message keys: HoursFont, MinutesFont, LeftWidget, RightWidget, Temperature
+
+To convert to an app, change `"watchface": false` in package.json.
 
 ## Architecture
 
-The watchface follows standard Pebble watchface architecture:
+The watchface uses a modular architecture with clear separation of concerns:
 
-1. **Main Entry Point**: `src/c/smpl.c` - Contains `main()`, `init()`, and `deinit()` functions
-2. **Window Management**: Single main window with multiple text layers and one custom layer
-3. **Time Updates**: Subscribes to `MINUTE_UNIT` tick events to refresh display
-4. **Layer Hierarchy**: 
+1. **Main Entry Point**: `smpl.c` - Application lifecycle (`init()`, `deinit()`) and window management
+2. **UI Management**: `ui.c/h` - Layer creation, layout, and rendering
+3. **Time Handling**: `time_handler.c/h` - Time service subscription and update logic
+4. **Configuration**: `config.c/h` - Settings persistence and management
+5. **Messaging**: `messaging.c/h` - PebbleKit JS communication
+6. **JavaScript**: `src/pkjs/` - Phone-side code for settings and data fetching
+
+**Layer Hierarchy** (managed in ui.c):
    - Date layer (top)
-   - Hours layer (center, light font)
-   - Minutes layer (center, regular font) 
-   - Battery icon layer (custom drawing)
-   - Battery text layer (bottom right)
+   - Hours layer (center, configurable font weight)
+   - Minutes layer (center, configurable font weight)
+   - Widget layers (left/right, configurable content)
+   - Battery text layer
 
 ## Key Implementation Details
 
-- Uses `update_time()` function to refresh all display elements
-- Custom `battery_icon_update_proc()` draws battery icon with fill level
-- `create_text_layer()` helper function standardizes text layer creation
-- Date formatting includes day abbreviation capitalization
-- Supports both 12h/24h time formats via `clock_is_24h_style()`
+- **Modular Design**: Each module has clear responsibilities and header/implementation separation
+- **Configuration System**: Settings are persisted using `config.c` and synchronized via messaging
+- **Widget System**: Left and right widgets support configurable content (date, battery, temperature)
+- **Font Configuration**: Hours and minutes can use different font weights based on user settings
+- **Clay Integration**: Uses Pebble Clay framework for web-based configuration UI
+- **Cross-Platform**: Targets all Pebble platforms with platform-specific optimizations
 
 ## SDK Documentation
 
